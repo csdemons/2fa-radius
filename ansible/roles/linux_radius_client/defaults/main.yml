@@ -1,0 +1,19 @@
+---
+# Адрес и общий секрет FreeRADIUS (должен совпадать с clients.conf).
+radius_server: "10.0.0.10"
+radius_port: 1812
+radius_secret: "change-me"
+radius_timeout: 3
+
+# Пусто = путь по умолчанию для семейства ОС.
+pam_radius_conf: ""
+
+# Имя PAM-сервиса, в который добавляем pam_radius_auth (sshd).
+pam_service: sshd
+
+# "requisite" — fail-closed: при отказе RADIUS локальный пароль не пускает.
+# "sufficient" — мягкий режим (RADIUS принимает, при отказе пускает pam_unix).
+pam_control: requisite
+
+# Убедиться, что sshd принимает пароль (пароль+TOTP в одном поле).
+sshd_password_auth: true

@@ -1,0 +1,18 @@
+# postgres.container — БД для Keycloak и bridge/inventory.
+
+[Unit]
+Description=2f PostgreSQL
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=docker.io/library/postgres:16-alpine
+Pod=2f.pod
+Volume=2f-pgdata:/var/lib/postgresql/data
+Environment=POSTGRES_USER=2f
+Environment=POSTGRES_PASSWORD=change-me
+Environment=POSTGRES_DB=2f
+PublishPort=127.0.0.1:5432:5432
+
+[Install]
+WantedBy=default.target

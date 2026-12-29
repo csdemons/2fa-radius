@@ -1,0 +1,15 @@
+# freeradius.container — точка принуждения (RDP через NPS/NAP, SSH через pam_radius).
+
+[Unit]
+Description=2f FreeRADIUS
+Wants=network-online.target bridge.service
+After=network-online.target bridge.service
+
+[Container]
+Image=ia-registry-01.rrcki.ru:5000/2f-freeradius:latest
+Pod=2f.pod
+PublishPort=1812:1812/udp
+PublishPort=1813:1813/udp
+
+[Install]
+WantedBy=default.target

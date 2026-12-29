@@ -1,0 +1,22 @@
+# rest — HTTP-клиент к 2f-bridge (POST /auth).
+#
+# Вызывается из authenticate (Auth-Type REST) виртуального сервера twof.
+# rlm_rest трактует HTTP 2xx как ok (Access-Accept), 401/403 как reject,
+# прочие коды как fail (fail-closed). См. sites-enabled/2f.
+rest {
+	# В pod'е все контейнеры делят сетевой namespace, поэтому bridge
+	# доступен на 127.0.0.1:8000 (см. quadlets/bridge.container).
+	connect_uri = "http://127.0.0.1:8000"
+	connect_timeout = 5.0
+	timeout = 10.0
+
+	authenticate {
+		uri = "/auth"
+		method = 'post'
+		body = 'json'
+		# Пароль приходит в поле User-Password как "<пароль><6 цифр TOTP>".
+		# ВАЖНО: значения подставляются в JSON как есть; пароли с кавычками
+		# или обратным слэшем требуют отдельного экранирования.
+		data = '{"username":"%{User-Name}","password":"%{User-Password}","nas_ip":"%{NAS-IP-Address}","calling_station":"%{Calling-Station-Id}","called_station":"%{Called-Station-Id}","nas_identifier":"%{NAS-Identifier}","service_type":"%{Service-Type}"}'
+	}
+}

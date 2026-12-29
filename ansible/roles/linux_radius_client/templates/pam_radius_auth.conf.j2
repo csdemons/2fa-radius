@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Маршрутизация SSH-аутентификации в 2f FreeRADIUS.
+# Формат: server[:port] shared_secret timeout
+# Пароль пользователь вводит как "<пароль><6 цифр TOTP>" — одним полем.
+{{ radius_server }}:{{ radius_port }} {{ radius_secret }} {{ radius_timeout }}

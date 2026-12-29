@@ -1,0 +1,29 @@
+# admin-portal.container — web-UI для админов (OIDC к Keycloak).
+
+[Unit]
+Description=2f Admin Portal
+Wants=network-online.target keycloak.service
+After=network-online.target keycloak.service
+
+[Container]
+Image=ia-registry-01.rrcki.ru:5000/2f-admin-portal:latest
+Pod=2f.pod
+Environment=KEYCLOAK_URL=http://localhost:8080
+Environment=KEYCLOAK_REALM=2f
+Environment=PORTAL_CLIENT_ID=2f-portal
+Environment=PORTAL_CLIENT_SECRET=change-me-portal-secret
+Environment=PORTAL_BASE_URL=http://localhost:3000
+Environment=PORTAL_SESSION_SECRET=change-me-session-secret
+Environment=KEYCLOAK_ADMIN_USER=2f-svc
+Environment=KEYCLOAK_ADMIN_PASSWORD=change-me
+Environment=KEYCLOAK_ADMIN_CLIENT_ID=admin-cli
+Environment=PORTAL_REQUIRED_ROLE=2f-admin
+Environment=PORTAL_INVENTORY_FILE=/etc/2f/inventory.json
+Environment=PORTAL_SECRETS_FILE=/var/lib/2f/totp-secrets.json
+# Общий с bridge volume: читает/пишет TOTP-секреты (plaintext JSON).
+Volume=2f-bridge-data:/var/lib/2f
+Volume=/etc/2f/inventory.json:/etc/2f/inventory.json:ro,Z
+PublishPort=127.0.0.1:3000:3000
+
+[Install]
+WantedBy=default.target

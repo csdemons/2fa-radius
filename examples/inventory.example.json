@@ -1,0 +1,21 @@
+{
+  "default_policy": "deny",
+  "servers": {
+    "10.0.1.10": {
+      "groups": ["win-servers"],
+      "hostname": "win-db-01"
+    },
+    "10.0.1.11": {
+      "groups": ["win-servers", "dmz"],
+      "hostname": "win-app-01"
+    },
+    "10.0.2.20": {
+      "groups": ["linux-prod"],
+      "hostname": "lin-web-01"
+    },
+    "10.0.2.21": {
+      "groups": ["linux-prod", "ops"],
+      "hostname": "lin-web-02"
+    }
+  }
+}

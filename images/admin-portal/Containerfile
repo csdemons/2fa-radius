@@ -1,0 +1,18 @@
+# 2f-admin-portal — web-UI для админов: OIDC-вход через Keycloak, управление
+# пользователями/группами/отзывом/TOTP, просмотр inventory. Только stdlib.
+FROM docker.io/library/python:3.12-slim
+
+# uid совпадает с bridge (10001), чтобы писать в общий volume totp-secrets.json.
+RUN useradd --system --uid 10001 --create-home --home-dir /var/lib/2f-portal portal
+
+WORKDIR /app
+COPY portal.py /app/portal.py
+
+ENV PYTHONUNBUFFERED=1
+EXPOSE 3000
+USER portal
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=2).status==200 else 1)"
+
+CMD ["python", "/app/portal.py"]

@@ -1,0 +1,27 @@
+# 2f-freeradius — точка принуждения: RDP (NPS/NAP) + SSH (pam_radius_auth).
+# Наша конфигурация запекается в образ; секреты клиентов (clients.conf) —
+# плейсхолдер "change-me", для production переопределяются/монтируются.
+FROM docker.io/library/debian:bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends freeradius freeradius-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+# Убираем штатный сайт (он тоже слушает 1812/1813) и возможный rest-линк.
+RUN rm -f /etc/freeradius/3.0/sites-enabled/default \
+          /etc/freeradius/3.0/sites-enabled/inner-tunnel \
+          /etc/freeradius/3.0/mods-enabled/rest
+
+COPY config/sites-enabled/2f /etc/freeradius/3.0/sites-enabled/2f
+COPY config/mods-enabled/rest /etc/freeradius/3.0/mods-enabled/rest
+COPY config/clients.conf /etc/freeradius/3.0/clients.conf
+COPY config/dictionary.2f /etc/freeradius/3.0/dictionary.2f
+
+# Подключаем наш словарь (атрибуты 2f-*).
+RUN echo '$INCLUDE dictionary.2f' >> /etc/freeradius/3.0/dictionary
+
+EXPOSE 1812/udp
+EXPOSE 1813/udp
+
+# -f — foreground (для systemd/podman), -XX don't detach.
+CMD ["/usr/sbin/freeradius", "-f"]

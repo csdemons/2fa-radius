@@ -1,0 +1,44 @@
+# bridge.container — свой сервис-мозг (валидация password+TOTP, group→server).
+
+[Unit]
+Description=2f Bridge
+Wants=network-online.target keycloak.service
+After=network-online.target keycloak.service
+
+[Container]
+Image=ia-registry-01.rrcki.ru:5000/2f-bridge:latest
+Pod=2f.pod
+# Keycloak (source of truth).
+Environment=KC_URL=http://localhost:8080
+Environment=KC_REALM=2f
+Environment=KC_ADMIN_USER=2f-svc
+Environment=KC_ADMIN_PASSWORD=change-me
+Environment=KC_CLIENT_ID=2f-bridge
+Environment=KC_CLIENT_SECRET=change-me-bridge-secret
+Environment=KC_ADMIN_CLIENT_ID=admin-cli
+Environment=KC_TIMEOUT=10
+# Bridge behaviour.
+Environment=BRIDGE_LISTEN=0.0.0.0:8000
+Environment=BRIDGE_LOG_LEVEL=INFO
+# TOTP secrets: local file store (fallback D-002). Set to "keycloak" only if
+# TOTP credentials live in Keycloak AND the direct-grant OTP caveat is solved.
+Environment=BRIDGE_SECRET_PROVIDER=file
+Environment=BRIDGE_SECRET_FILE=/var/lib/2f/totp-secrets.json
+# Environment=BRIDGE_SECRET_KEY=
+Environment=BRIDGE_INVENTORY_FILE=/etc/2f/inventory.json
+Environment=BRIDGE_AUDIT_FILE=/var/lib/2f/audit.jsonl
+Environment=BRIDGE_REQUIRE_GROUP_MATCH=true
+Environment=BRIDGE_DENY_WHEN_TARGET_UNKNOWN=false
+# TOTP parameters must match the Keycloak OTP policy (6 digits / 30 s / SHA1).
+Environment=TOTP_DIGITS=6
+Environment=TOTP_STEP=30
+Environment=TOTP_ALGO=sha1
+Environment=TOTP_WINDOW=1
+Environment=TOTP_REQUIRED=true
+# Именованный volume для totp-secrets.json и audit.jsonl.
+Volume=2f-bridge-data:/var/lib/2f
+Volume=/etc/2f/inventory.json:/etc/2f/inventory.json:ro,Z
+PublishPort=127.0.0.1:8000:8000
+
+[Install]
+WantedBy=default.target

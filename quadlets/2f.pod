@@ -1,0 +1,9 @@
+# 2f.pod — общий pod для всех сервисов 2f.
+# Установить в ~/.config/containers/systemd/ (rootless)
+# или /etc/containers/systemd/ (system).
+
+[Pod]
+Podname=2f
+
+[Install]
+WantedBy=default.target

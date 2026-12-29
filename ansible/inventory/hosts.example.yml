@@ -1,0 +1,9 @@
+---
+all:
+  children:
+    linux_radius_clients:
+      hosts:
+        lin-web-01:
+          ansible_host: 10.0.2.20
+        lin-web-02:
+          ansible_host: 10.0.2.21

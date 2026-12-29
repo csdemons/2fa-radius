@@ -1,0 +1,23 @@
+# keycloak.container — источник истины (users/groups/TOTP/отзыв).
+
+[Unit]
+Description=2f Keycloak
+Wants=network-online.target postgres.service
+After=network-online.target postgres.service
+
+[Container]
+Image=quay.io/keycloak/keycloak:26.0
+Pod=2f.pod
+Exec=start-dev --http-enabled=true --hostname-strict=false --import-realm
+Environment=KC_DB=postgres
+Environment=KC_DB_URL=jdbc:postgresql://localhost:5432/2f
+Environment=KC_DB_USERNAME=2f
+Environment=KC_DB_PASSWORD=change-me
+Environment=KC_BOOTSTRAP_ADMIN_USERNAME=admin
+Environment=KC_BOOTSTRAP_ADMIN_PASSWORD=change-me
+# Realm 2f (clients, groups, roles, OTP policy, bootstrap users).
+Volume=/etc/2f/keycloak/realm-2f.json:/opt/keycloak/data/import/realm-2f.json:ro,Z
+PublishPort=127.0.0.1:8080:8080
+
+[Install]
+WantedBy=default.target

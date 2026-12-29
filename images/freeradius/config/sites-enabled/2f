@@ -1,0 +1,61 @@
+# 2f — виртуальный сервер FreeRADIUS: единая точка принуждения для
+# RDP (Windows NPS/NAP) и SSH (Linux pam_radius_auth).
+#
+# Вся логика (пароль+TOTP, отзыв, группа→сервер) — в 2f-bridge.
+# Здесь мы только:
+#   1) принимаем PAP (User-Password), т.к. MS-CHAPv2 необратим в
+#      пароль+TOTP (см. docs/DECISIONS.md D-005);
+#   2) делегируем проверку мосту (Auth-Type REST -> mods-enabled/rest);
+#   3) транслируем HTTP-статус моста в Access-Accept / Access-Reject.
+#
+# Контракт моста (POST /auth):
+#   200 -> Access-Accept   (accept=true)
+#   401 -> Access-Reject   (accept=false)
+#   5xx -> fail -> Access-Reject (fail-closed)
+#
+# NAS-IP-Address / Called-Station-Id используются bridge как target
+# для проверки группа→сервер (inventory).
+
+server twof {
+	listen {
+		type = auth
+		ipaddr = *
+		port = 1812
+	}
+
+	listen {
+		type = acct
+		ipaddr = *
+		port = 1813
+	}
+
+	authorize {
+		# Мост умеет проверять только PAP: ему нужен открытый пароль
+		# "<пароль><6 цифр TOTP>". MS-CHAPv2 не подходит (D-005).
+		if (!&User-Password) {
+			update reply {
+				Reply-Message := "2f: password+TOTP (PAP) required"
+			}
+			reject
+		}
+
+		# rlm_pap расшифровывает User-Password, чтобы его можно было
+		# подставить в REST-запрос.
+		pap
+
+		# Делегируем аутентификацию мосту.
+		update control {
+			&Auth-Type := REST
+		}
+	}
+
+	authenticate {
+		Auth-Type REST {
+			rest
+		}
+	}
+
+	post-auth {
+		# Решение уже принято мостом.
+	}
+}

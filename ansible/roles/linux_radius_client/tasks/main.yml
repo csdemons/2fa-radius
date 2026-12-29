@@ -1,0 +1,44 @@
+---
+- name: Определить пакет и путь конфигурации pam_radius_auth
+  ansible.builtin.set_fact:
+    pam_radius_pkg: "{{ 'libpam-radius-auth' if ansible_os_family == 'Debian' else 'pam_radius' }}"
+    pam_radius_conf_effective: >-
+      {{ pam_radius_conf if pam_radius_conf else
+         ('/etc/pam_radius_auth.conf' if ansible_os_family == 'Debian'
+          else '/etc/pam_radius.conf') }}
+
+- name: Установить pam_radius_auth
+  ansible.builtin.package:
+    name: "{{ pam_radius_pkg }}"
+    state: present
+
+- name: Предупредить о плейсхолдере секрета
+  ansible.builtin.debug:
+    msg: "ВНИМАНИЕ: radius_secret = 'change-me' — задайте реальный секрет!"
+  when: radius_secret == "change-me"
+
+- name: Настроить RADIUS-сервер(ы), секрет и таймаут
+  ansible.builtin.template:
+    src: pam_radius_auth.conf.j2
+    dest: "{{ pam_radius_conf_effective }}"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: restart sshd
+
+- name: Вставить pam_radius_auth в начало auth-стека sshd
+  ansible.builtin.lineinfile:
+    path: "/etc/pam.d/{{ pam_service }}"
+    line: "auth {{ pam_control }} pam_radius_auth.so"
+    insertbefore: BOF
+    state: present
+  notify: restart sshd
+
+- name: Разрешить PasswordAuthentication (пароль+TOTP)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^\s*#?\s*PasswordAuthentication\s+'
+    line: "PasswordAuthentication yes"
+    state: present
+  when: sshd_password_auth
+  notify: restart sshd

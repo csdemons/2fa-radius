@@ -1,0 +1,8 @@
+# dictionary.2f — атрибуты, которые 2f-bridge возвращает в reply_attributes.
+# PEN 32473 — документационный пример из IANA (для внутреннего использования).
+VENDOR 2f 32473
+BEGIN-VENDOR 2f
+ATTRIBUTE 2f-User 1 string
+ATTRIBUTE 2f-Groups 2 string
+ATTRIBUTE 2f-Reason 3 string
+END-VENDOR 2f

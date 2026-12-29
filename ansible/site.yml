@@ -1,0 +1,8 @@
+---
+# Раскатка RADIUS-клиента (pam_radius_auth) на Linux-серверы.
+# Windows-серверы (NPS) настраиваются отдельно — см. docs/WINDOWS-NPS-GPO.md.
+- name: 2f — Linux RADIUS clients (SSH + pam_radius_auth)
+  hosts: linux_radius_clients
+  become: true
+  roles:
+    - linux_radius_client

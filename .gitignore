@@ -18,3 +18,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Сертификаты/CSR (выдаются CA, не коммитить)
+*.cer
+*.csr
+*.rsp
+*.crt

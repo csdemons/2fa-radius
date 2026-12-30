@@ -11,7 +11,8 @@ rest {
 	timeout = 10.0
 
 	authenticate {
-		uri = "/auth"
+		# FreeRADIUS 3.2+: uri — полный URL (в 3.0 был относительный путь).
+		uri = "${..connect_uri}/auth"
 		method = 'post'
 		body = 'json'
 		# Пароль приходит в поле User-Password как "<пароль><6 цифр TOTP>".

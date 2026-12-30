@@ -4,7 +4,7 @@
 FROM docker.io/library/debian:bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends freeradius freeradius-utils \
+ && apt-get install -y --no-install-recommends freeradius freeradius-rest freeradius-utils \
  && rm -rf /var/lib/apt/lists/*
 
 # Убираем штатный сайт (он тоже слушает 1812/1813) и возможный rest-линк.

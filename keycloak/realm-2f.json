@@ -125,10 +125,13 @@
       "rootUrl": "",
       "baseUrl": "/",
       "redirectUris": [
+        "https://enter.rrcki.ru/*",
+        "https://enter.rrcki.ru/callback",
         "http://localhost:3000/*",
         "http://127.0.0.1:3000/*"
       ],
       "webOrigins": [
+        "https://enter.rrcki.ru",
         "+"
       ]
     }

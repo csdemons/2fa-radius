@@ -8,11 +8,12 @@ After=network-online.target keycloak.service
 [Container]
 Image=ia-registry-01.rrcki.ru:5000/2f-admin-portal:latest
 Pod=2f.pod
-Environment=KEYCLOAK_URL=http://localhost:8080
+Environment=KEYCLOAK_URL=http://localhost:8080/kc
+Environment=KEYCLOAK_PUBLIC_URL=https://enter.rrcki.ru/kc
 Environment=KEYCLOAK_REALM=2f
 Environment=PORTAL_CLIENT_ID=2f-portal
 Environment=PORTAL_CLIENT_SECRET=change-me-portal-secret
-Environment=PORTAL_BASE_URL=http://localhost:3000
+Environment=PORTAL_BASE_URL=https://enter.rrcki.ru
 Environment=PORTAL_SESSION_SECRET=change-me-session-secret
 Environment=KEYCLOAK_ADMIN_USER=2f-svc
 Environment=KEYCLOAK_ADMIN_PASSWORD=change-me

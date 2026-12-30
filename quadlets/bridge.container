@@ -9,7 +9,7 @@ After=network-online.target keycloak.service
 Image=ia-registry-01.rrcki.ru:5000/2f-bridge:latest
 Pod=2f.pod
 # Keycloak (source of truth).
-Environment=KC_URL=http://localhost:8080
+Environment=KC_URL=http://localhost:8080/kc
 Environment=KC_REALM=2f
 Environment=KC_ADMIN_USER=2f-svc
 Environment=KC_ADMIN_PASSWORD=change-me

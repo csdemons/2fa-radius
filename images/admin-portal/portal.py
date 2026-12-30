@@ -39,6 +39,9 @@ def _env(name: str, default: str = "") -> str:
 
 
 KC_URL = _env("KEYCLOAK_URL", "http://localhost:8080").rstrip("/")
+# URL Keycloak, который видит браузер администратора (за nginx). Для
+# серверных вызовов (token exchange, Admin API) используется KC_URL.
+KC_PUBLIC_URL = _env("KEYCLOAK_PUBLIC_URL", KC_URL).rstrip("/")
 REALM = _env("KEYCLOAK_REALM", "2f")
 CLIENT_ID = _env("PORTAL_CLIENT_ID", "2f-portal")
 CLIENT_SECRET = _env("PORTAL_CLIENT_SECRET", "change-me-portal-secret")
@@ -303,8 +306,9 @@ class PortalHandler(BaseHTTPRequestHandler):
         self._send(302, b"", headers=headers)
 
     def _cookie(self, value: str, max_age: int) -> str:
+        secure = "; Secure" if BASE_URL.startswith("https://") else ""
         return (f"{SESSION_COOKIE}={value}; Path=/; HttpOnly; SameSite=Lax; "
-                f"Max-Age={max_age}")
+                f"Max-Age={max_age}{secure}")
 
     def _session(self) -> Optional[dict]:
         raw = self.headers.get("Cookie", "")
@@ -416,7 +420,7 @@ class PortalHandler(BaseHTTPRequestHandler):
             "redirect_uri": BASE_URL + "/callback",
             "state": state,
         })
-        url = f"{KC_URL}/realms/{urllib.parse.quote(REALM, safe='')}/protocol/openid-connect/auth?{params}"
+        url = f"{KC_PUBLIC_URL}/realms/{urllib.parse.quote(REALM, safe='')}/protocol/openid-connect/auth?{params}"
         self._redirect(url)
 
     def _callback(self, query: Dict[str, List[str]]) -> None:

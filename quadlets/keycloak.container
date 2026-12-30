@@ -16,7 +16,7 @@ Environment=KC_DB_PASSWORD=change-me
 Environment=KC_BOOTSTRAP_ADMIN_USERNAME=admin
 Environment=KC_BOOTSTRAP_ADMIN_PASSWORD=change-me
 # Публикация за nginx: https://enter.rrcki.ru/kc/...
-Environment=KC_HOSTNAME=https://enter.rrcki.ru
+Environment=KC_HOSTNAME=https://enter.rrcki.ru/kc
 Environment=KC_HTTP_RELATIVE_PATH=/kc
 Environment=KC_PROXY_HEADERS=xforwarded
 # Realm 2f (clients, groups, roles, OTP policy, bootstrap users).

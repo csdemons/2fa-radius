@@ -38,7 +38,6 @@ Environment=TOTP_REQUIRED=true
 # Именованный volume для totp-secrets.json и audit.jsonl.
 Volume=2f-bridge-data:/var/lib/2f
 Volume=/etc/2f/inventory.json:/etc/2f/inventory.json:ro,Z
-PublishPort=127.0.0.1:8000:8000
 
 [Install]
 WantedBy=default.target

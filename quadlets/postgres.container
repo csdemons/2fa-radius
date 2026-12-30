@@ -12,7 +12,6 @@ Volume=2f-pgdata:/var/lib/postgresql/data
 Environment=POSTGRES_USER=2f
 Environment=POSTGRES_PASSWORD=change-me
 Environment=POSTGRES_DB=2f
-PublishPort=127.0.0.1:5432:5432
 
 [Install]
 WantedBy=default.target

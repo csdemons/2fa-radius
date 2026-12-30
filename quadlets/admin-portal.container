@@ -23,7 +23,6 @@ Environment=PORTAL_SECRETS_FILE=/var/lib/2f/totp-secrets.json
 # Общий с bridge volume: читает/пишет TOTP-секреты (plaintext JSON).
 Volume=2f-bridge-data:/var/lib/2f
 Volume=/etc/2f/inventory.json:/etc/2f/inventory.json:ro,Z
-PublishPort=127.0.0.1:3000:3000
 
 [Install]
 WantedBy=default.target

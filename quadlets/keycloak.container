@@ -21,6 +21,9 @@ Environment=KC_HTTP_RELATIVE_PATH=/kc
 Environment=KC_PROXY_HEADERS=xforwarded
 # Realm 2f (clients, groups, roles, OTP policy, bootstrap users).
 Volume=/etc/2f/keycloak/realm-2f.json:/opt/keycloak/data/import/realm-2f.json:ro,Z
+# Доверие корпоративному CA для LDAPS (msk-dc-04.rrcki.ru и др. DC).
+Environment=KC_TRUSTSTORE_PATHS=/etc/ssl/2f/trust
+Volume=/etc/ssl/2f/trust:/etc/ssl/2f/trust:ro,Z
 
 [Install]
 WantedBy=default.target
